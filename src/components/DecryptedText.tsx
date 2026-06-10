@@ -83,22 +83,27 @@ export default function DecryptedText({
 
   // Client-side mount confirmation
   useEffect(() => {
-    setIsMounted(true);
+    const tick = window.setTimeout(() => setIsMounted(true), 0);
+    return () => window.clearTimeout(tick);
   }, []);
 
   // Initialize display text exactly once upon client mount
   useEffect(() => {
     if (!isMounted) return;
 
-    if (animateOn === "hover") {
-      setDisplayText(text);
-    } else {
-      const initial = text
-        .split("")
-        .map((char) => (char === " " ? " " : charPool[Math.floor(Math.random() * charPool.length)]))
-        .join("");
-      setDisplayText(initial);
-    }
+    const tick = window.setTimeout(() => {
+      if (animateOn === "hover") {
+        setDisplayText(text);
+      } else {
+        const initial = text
+          .split("")
+          .map((char) => (char === " " ? " " : charPool[Math.floor(Math.random() * charPool.length)]))
+          .join("");
+        setDisplayText(initial);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(tick);
   }, [isMounted, text, animateOn, charPool]);
 
   // Scrambling interval loop

@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090b; /* Titanium Black */
-  --foreground: #f8fafc;
-  --font-outfit: var(--font-outfit);
+  --background: #ffffff;
+  --foreground: #111111;
+  --font-heading: "Montserrat", "Aptos Display", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Poppins", "Aptos", "Segoe UI", system-ui, sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-outfit), system-ui, sans-serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-heading: var(--font-heading), system-ui, sans-serif;
   
   --color-titanium-50: #f8fafc;
   --color-titanium-200: #e2e8f0;
@@ -20,6 +22,26 @@
   --color-brand-cyan: #06b6d4;
   --color-brand-blue: #3b82f6;
   --color-brand-orange: #f97316;
+  --color-lasak-navy: #0B1F4D;
+  --color-lasak-blue: #132d66;
+  --color-lasak-light: #F5F7FA;
+  --color-lasak-steel: #DDE3EA;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: var(--font-heading), system-ui, sans-serif;
 }
 
 /* Scrollbar styling */
@@ -102,4 +124,34 @@
 .text-stroke-blueprint {
   -webkit-text-stroke: 1px rgba(6, 182, 212, 0.2);
   color: transparent;
+}
+
+.lasak-hero-mask {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.9) 34%, rgba(255, 255, 255, 0.35) 62%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(0deg, rgba(11, 31, 77, 0.42), rgba(11, 31, 77, 0.08));
+}
+
+.engineering-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 31, 77, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 31, 77, 0.08) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.navy-gradient {
+  background: linear-gradient(135deg, #0B1F4D 0%, #132d66 58%, #111111 100%);
+}
+
+.marquee-track {
+  animation: marquee 24s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }

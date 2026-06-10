@@ -17,6 +17,75 @@ export default function ProductRotationEngine({ product, isIntroActive = false }
   const [currentFrame, setCurrentFrame] = useState(1);
   const imagesRef = useRef<HTMLImageElement[]>([]);
 
+  // Interaction and autoplay logic
+  const [isPlaying, setIsPlaying] = useState(true);
+  const isDraggingRef = useRef(false);
+  const startXRef = useRef(0);
+  const startFrameRef = useRef(1);
+  const autoplayTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const startAutoplayTimer = () => {
+    if (autoplayTimeoutRef.current) {
+      clearTimeout(autoplayTimeoutRef.current);
+    }
+    autoplayTimeoutRef.current = setTimeout(() => {
+      setIsPlaying(true);
+    }, 2000); // Resume autoplay after 2 seconds of inactivity
+  };
+
+  const stopAutoplayTimer = () => {
+    if (autoplayTimeoutRef.current) {
+      clearTimeout(autoplayTimeoutRef.current);
+    }
+    setIsPlaying(false);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (product.videoPath || !isLoaded) return;
+    isDraggingRef.current = true;
+    startXRef.current = e.clientX;
+    startFrameRef.current = currentFrame;
+    stopAutoplayTimer();
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return;
+    const deltaX = e.clientX - startXRef.current;
+    const sensitivity = 6; // Pixels dragged per frame rotation
+    const frameDelta = Math.floor(deltaX / sensitivity);
+    
+    let nextFrame = startFrameRef.current - frameDelta;
+    const total = product.totalFrames;
+    nextFrame = ((nextFrame - 1) % total) + 1;
+    if (nextFrame <= 0) nextFrame += total;
+    
+    setCurrentFrame(nextFrame);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    e.currentTarget.releasePointerCapture(e.pointerId);
+    startAutoplayTimer();
+  };
+
+  const handlePointerCancel = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    e.currentTarget.releasePointerCapture(e.pointerId);
+    startAutoplayTimer();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (autoplayTimeoutRef.current) {
+        clearTimeout(autoplayTimeoutRef.current);
+      }
+    };
+  }, []);
+
+
   const handleVideoCanPlay = useCallback(() => {
     setIsLoaded(true);
     setLoadingProgress(100);
@@ -190,7 +259,7 @@ export default function ProductRotationEngine({ product, isIntroActive = false }
   // Autoplay animation loop (plays like a video)
   useEffect(() => {
     if (product.videoPath) return;
-    if (!isLoaded || isIntroActive) return;
+    if (!isLoaded || isIntroActive || !isPlaying) return;
 
     let lastTime = performance.now();
     const fps = 45; // Smooth 45 FPS playback speed (slightly faster)
@@ -215,14 +284,18 @@ export default function ProductRotationEngine({ product, isIntroActive = false }
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [isLoaded, product.totalFrames, isIntroActive, product.videoPath]);
+  }, [isLoaded, product.totalFrames, isIntroActive, isPlaying, product.videoPath]);
 
 
 
   return (
     <div 
-      className="relative w-full h-full bg-black flex items-center justify-center select-none"
+      className="relative w-full h-full bg-black flex items-center justify-center select-none cursor-grab active:cursor-grabbing"
       style={{ touchAction: "none" }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
     >
       {/* Loading / Pre-caching Overlay */}
       {!isLoaded && (
